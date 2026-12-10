@@ -2,6 +2,7 @@ import logging
 from google import genai
 from google.genai import errors, types
 from app.core.config import GEMINI_API_KEY, GEMINI_MODEL
+from pydantic import BaseModel, ValidationError
 
 logger = logging.getLogger(__name__)
 
@@ -19,11 +20,18 @@ def to_gemini_contents(messages: list[dict]) -> list[types.Content]:
         for m in messages
     ]
 
-def _generate(contents: str | list[types.Content], system: str | None, temperature: float) -> str | None:
+def _generate(
+    contents: str | list[types.Content],
+    system: str | None,
+    temperature: float,
+    schema: type[BaseModel] | None = None,
+) -> str | None:
     client = get_client()
     config = types.GenerateContentConfig(
         system_instruction=system,
         temperature=temperature,
+        response_mime_type="application/json" if schema else None,
+        response_schema=schema,
     )
     try:
         response = client.models.generate_content(
@@ -64,3 +72,18 @@ def count_tokens(contents: str | list[types.Content]) -> int | None:
 def summarize(text: str) -> str | None:
     prompt = f"Summarize the following text in simple Urdu:\n{text}"
     return ask(prompt, system="Tum ek summarizer ho. Sirf 2 line mein khulasa do.", temperature=0.5)
+
+def ask_structured(
+    prompt: str,
+    schema: type[BaseModel],
+    system: str | None = None,
+    temperature: float = 0.0,
+) -> BaseModel | None:
+    text = _generate(prompt, system, temperature, schema=schema)
+    if not text:
+        return None
+    try:
+        return schema.model_validate_json(text)
+    except ValidationError as e:
+        logger.error("Jawab schema par poora nahi utra: %s", e)
+        return None
