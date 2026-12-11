@@ -1,4 +1,3 @@
-import pytest
 from app.rag.similarity import cosine_similarity
 import math
 
