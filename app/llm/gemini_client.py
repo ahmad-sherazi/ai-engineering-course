@@ -87,3 +87,22 @@ def ask_structured(
     except ValidationError as e:
         logger.error("Jawab schema par poora nahi utra: %s", e)
         return None
+
+def _parse(text: str | None, schema: type[BaseModel]) -> BaseModel | None:
+    if not text:
+        return None
+    try:
+        return schema.model_validate_json(text)
+    except ValidationError as e:
+        logger.error("Jawab schema par poora nahi utra: %s", e)
+        return None
+
+
+def chat_structured(
+    messages: list[dict],
+    schema: type[BaseModel],
+    system: str | None = None,
+    temperature: float = 0.3,
+) -> BaseModel | None:
+    text = _generate(to_gemini_contents(messages), system, temperature, schema=schema)
+    return _parse(text, schema)

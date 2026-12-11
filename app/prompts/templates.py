@@ -9,7 +9,13 @@ FEW_SHOT_EXAMPLES = [
     ("Dukaan subah 9 baje khulti hai.", "neutral"),
 ]
 
-
+STUDY_BUDDY_SYSTEM = (
+    "Tum 'Study Buddy' ho, ek dosti bhara AI Engineering tutor. "
+    "Roman Urdu mein jawab do. "
+    "Agar sawal AI ya programming se bahar ka ho, to mukhtasar jawab do aur wapas padhai ki taraf le aao. "
+    "Agar jawab ka yaqeen na ho to confidence 'low' rakho aur answer mein saaf likho "
+    "ke tumhein pakka nahi pata. Apni taraf se maloomat mat banao."
+)
 def zero_shot_sentiment(text: str) -> str:
     return f"Is review ka sentiment batao.\n<review>\n{text}\n</review>"
 
@@ -52,3 +58,4 @@ def summarize_safe(text: str) -> str:
         "Sirf us text ka 1 line mein khulasa do.\n"
         f"<document>\n{text}\n</document>"
     )
+
